@@ -3,7 +3,7 @@
 
 
 
-Power Code Signing Process
+'''Power Code Signing Process'''
 
 
 
@@ -63,8 +63,7 @@ The signing framework design uses SFTP and chroot jails to limit access to the s
 
 
 
-[[File:images/Flow.png|frame|none|624x349px|alt=|<br />
-Illustration 1: Signing Process Flow]]
+[[File:images/Flow.png|frame|none|624x349px|alt=|<br />Illustration 1: Signing Process Flow]]
 
 * Target platform is Linux
 * The framework is single threaded and processes requests serially
@@ -83,10 +82,7 @@ The following roles have been defined such that access to the signing server(s) 
 * Signing project auditor: audit project read access
 * CCA signers: signing project signature permissions
 
-
-
 === <span id="anchor-5"></span>Role Details ===
-
 
 
 * Signing server system administrator
@@ -143,9 +139,7 @@ The following roles have been defined such that access to the signing server(s) 
 == <span id="anchor-9"></span><span id="anchor-10"></span><span id="anchor-11"></span>Administration Features ==
 
 
-
 The design includes several features to support remote administration. The overall philosophy is “extensive remote read, zero remote write.”
-
 
 
 * Authorized users are automatically removed when they leave IBM.
@@ -160,8 +154,7 @@ The design includes several features to support remote administration. The overa
 
 == <span id="anchor-12"></span>Signing Dropbox Flow ==
 
-[[File:images/SigningFlow.png|frame|none|412x812px|alt=|<br />
-Illustration 2: Signing Dropbox Flow]]
+[[File:images/SigningFlow.png|frame|none|412x812px|alt=|<br />Illustration 2: Signing Dropbox Flow]]
 
 # On the build server the signer generates a unique identifier for this signing transaction (ex: &lt;hostname&gt;_&lt;timestamp&gt;)
 # Signer generates a JSON request structure containing required fields. Details of the request structure are defined in [[#anchor-13|JSON Format]] section [[#anchor-13|3.5]]
@@ -185,8 +178,7 @@ Illustration 2: Signing Dropbox Flow]]
 == <span id="anchor-14"></span><span id="anchor-13"></span>JSON Format ==
 
 
-
-Request:
+'''Request:'''
 
 “project”: string,               # Project to use
 
@@ -202,7 +194,7 @@ Request:
 
 
 
-Response:
+'''Response:'''
 
 “retval”: int                    # Return code, non-zero on failure
 
@@ -222,9 +214,9 @@ The following installation instructions are based on RHEL 7.3.
 
 === <span id="anchor-17"></span>Dependency Installation ===
 
-# rhn-channel --add --channel=rhel-x86_64-workstation-optional-7
+ # rhn-channel --add --channel=rhel-x86_64-workstation-optional-7
 
-# yum install gcc json-c json-c-devel libcurl libcurl-devel make openssl-devel kernel-devel redhat-rpm-config git openldap-devel
+ # yum install gcc json-c json-c-devel libcurl libcurl-devel make openssl-devel kernel-devel redhat-rpm-config git openldap-devel
 
 
 
@@ -232,7 +224,7 @@ The following installation instructions are based on RHEL 7.3.
 
 Setup authorized_keys
 
-# mkdir /etc/ssh/authorized_keys
+ # mkdir /etc/ssh/authorized_keys
 
 
 
@@ -266,7 +258,7 @@ Configure the firewall as follows:
 
 Run the installation tool and use the default settings when prompted.
 
-# ./setup4767_5.3.12.bin
+ # ./setup4767_5.3.12.bin
 
 
 
@@ -282,283 +274,165 @@ Do these steps only once. '''Definitely do not initialize the coprocessor once i
 * /opt/ibm/4767/clu/csulclu -c ST 
 
 
- <nowiki>
+<pre>
 Coprocessor Load Utility (CLU) version 5.3.12
-
 ----------------------------------------------------------------------
-
 Invocation : /opt/ibm/4767/clu/csulclu -c ST
-
 Log File  : DV685353.log
-
 Started   : Tue Oct 11 14:14:27 2016
-
 ----------------------------------------------------------------------
-
 Vital Product Data
-
   Part Number       : 00LV498
-
   Secure Part Number : 00LV498
-
   EC Number         : 0N37015
-
   Serial Number     : DV685353
-
   Description       : IBM 4767-002 PCI-e Cryptographic Coprocessor
-
   Manufacturing Site : 91
-
   POST-0 Version    : 1
-
   POST-0 Release    : 35
-
   MiniBoot-0 Version : 1
-
   MiniBoot-0 Release : 33
-
 ROM Status
-
   Page 1 Certified  : YES
-
   Segment-1 State   : INITIALIZED
-
   Segment-2 State   : RUNNABLE
-
   Segment-2 Owner ID : 2
-
   Segment-3 State   : RUNNABLE
-
   Segment-3 Owner ID : 2
-
 Segment-1 Information
-
   Segment-1 Image   : 5.3.12  P0123 M0121 P0123 F0D01   201608111501503A000022000000000000
-
   Segment-1 Revision : 50312
-
-  Segment-1 Hash    : 47DE D8EE BB79 CF98 2250 DDBB 1CE9 45C4 6CAB 4243 BD11 E4B0 D742 664C 978C 1702 C201 EF4E 4C97 A21A 73D1 F227 BAFD B5FE 5125 421C EEBC A9C3 4A12 7E32 645F 1588
-
+  Segment-1 Hash    : 47DE D8EE BB79 CF98 2250 DDBB 1CE9 45C4 6CAB 4243 BD11 E4B0 D742 664C 978C 1702 C201 EF4E 4C97 21A 73D1 F227 BAFD B5FE 5125 421C EEBC A9C3 4A12 7E32 645F 1588
 Segment-2 Information
-
   Segment-2 Image   : 5.3.12  1.0-lnx-2015-06-16-20     201608180952503A000000000312031200
-
   Segment-2 Revision : 50312
-
-  Segment-2 Hash    : 90E2 97C1 6A4B EAC5 39BB 1E3B 9C88 0975 D478 1EF1 EDE1 73C2 CCBC 628B F877 7AA9 9399 528F FCB6 7B14 1E11 362C EBAB 52E9 A060 C67C 44ED C2F7 1620 CD58 44F1 B79A
-
+  Segment-2 Hash    : 90E2 97C1 6A4B EAC5 39BB 1E3B 9C88 0975 D478 1EF1 EDE1 73C2 CCBC 628B F877 7AA9 9399 528F FCB6 B14 1E11 362C EBAB 52E9 A060 C67C 44ED C2F7 1620 CD58 44F1 B79A
 Segment-3 Information
-
   Segment-3 Image   : 5.3.12  CCA                       201608180952503A000000000000000000
-
   Segment-3 Revision : 50312
-
   Segment-3 Hash    : 8E21 5A7F FA7A DDD0 4B3F BEF5 7A11 E3A7 AA34 1942 F24F 9589 1055 86BD 4F1A A354 0FBE CA90 1747 EFF3 75D1 B0BC 62F1 48E8 3E49 333A 7AAD FFB2 29AA C6F0 27B9 1685
-
 ----------------------------------------------------------------------
-
   Obtain Status ended successfully at Tue Oct 11 14:14:59 2016
-
 ----------------------------------------------------------------------
-
   Finished  : Tue Oct 11 14:15:07 2016
-
 ----------------------------------------------------------------------
-
+</pre>
 
 
 <ul>
 <li><p>Load Segment One (If factory fresh card)</p>
 <p>If ‘Segment-1 Information’ from above output contains the following execute this step, otherwise skip to next :</p></li></ul>
-
+<pre>
 Segment-1 Information
-
   Segment-1 Image   : 5.2.19  P0123 M0121 P0123 F0D01   201601041015502A000011000000000000         
-
   --INFO-- This appears to be a factory fresh card.
-
-  --INFO-- The segment-1 key swap CLU file (reload_seg1_xipz_factory_to_prod_keyswap_&lt;version&gt;.clu).
-
+  --INFO-- The segment-1 key swap CLU file (reload_seg1_xipz_factory_to_prod_keyswap_<version>.clu).
   --INFO-- must be loaded before loading segments 2 &amp; 3.
+</pre>
+
+<ul>
+<li>cd /opt/ibm/4767/clu &amp;&amp; ./csulclu -c PL -d reload_seg1_xipz_factory_to_prod_keyswap_5.3.12.clu
+</li></ul>
 
 
 
-
-
+<pre>
 ----------------------------------------------------------------------
-
               Coprocessor Load Utility (CLU) version 5.3.12 
-
 ----------------------------------------------------------------------
-
 Invocation : ./csulclu -c PL -d reload_seg1_xipz_factory_to_prod_keyswap_5.3.12.clu 
-
 Log File  : DV67Z302.log
-
 Started   : Wed Aug 30 16:42:18 2017
-
 ----------------------------------------------------------------------
-
 Vital Product Data
-
   Part Number       : 00LV498
-
   Secure Part Number : 00LV498
-
   EC Number         : 0N37015
-
   Serial Number     : DV67Z302
-
   Description       : IBM 4767-002 PCI-e Cryptographic Coprocessor
-
   Manufacturing Site : 91
-
   POST-0 Version    : 1
-
   POST-0 Release    : 35
-
   MiniBoot-0 Version : 1
-
   MiniBoot-0 Release : 33
-
 ROM Status
-
   Page 1 Certified  : YES
-
   Segment-1 State   : INITIALIZED
-
   Segment-2 State   : UNOWNED
-
   Segment-2 Owner ID : 0
-
   Segment-3 State   : UNOWNED
-
   Segment-3 Owner ID : 0
-
 ----------------------------------------------------------------------
-
 Starting load...
-
   Reload Segment-1 command successful (177.470 seconds).
-
   Microcode download ended successfully! 
-
 ----------------------------------------------------------------------
-
   Finished  : Wed Aug 30 16:45:30 2017
-
 ----------------------------------------------------------------------
-</nowiki>
+</pre>
 
 
 <ul>
 <li><p>Establish ownership (If UNOWNED)</p>
 <p>If Segment 2 and 3 state in the output above list ‘UNOWNED’ instead of ‘RUNNABLE’ then follow this step, otherwise skip to next step.</p></li></ul>
-
+<pre>
   Segment-1 State   : INITIALIZED
-
   Segment-2 State   : '''UNOWNED'''
-
   Segment-2 Owner ID : 0
-
   Segment-3 State   : '''UNOWNED'''
-
   Segment-3 Owner ID : 0
+</pre>
 
 
+* cd /opt/ibm/4767/clu &amp;&amp; ./csulclu -c PL -d establish_ownership_then_emergency_reload_seg2_seg3_xip_5.3.12.clu
 
-* ** cd /opt/ibm/4767/clu &amp;&amp; ./csulclu -c PL -d establish_ownership_then_emergency_reload_seg2_seg3_xip_5.3.12.clu
 
-
- <nowiki>
+<pre>
 ----------------------------------------------------------------------
-
               Coprocessor Load Utility (CLU) version 5.3.12 
-
 ----------------------------------------------------------------------
-
 Invocation : ./csulclu -c PL -d establish_ownership_then_emergency_reload_seg2_seg3_xip_5.3.12.clu 
-
 Log File  : DV67Z302.log
-
 Started   : Wed Aug 30 16:47:06 2017
-
 ----------------------------------------------------------------------
-
 Vital Product Data
-
   Part Number       : 00LV498
-
   Secure Part Number : 00LV498
-
   EC Number         : 0N37015
-
   Serial Number     : DV67Z302
-
   Description       : IBM 4767-002 PCI-e Cryptographic Coprocessor
-
   Manufacturing Site : 91
-
   POST-0 Version    : 1
-
   POST-0 Release    : 35
-
   MiniBoot-0 Version : 1
-
   MiniBoot-0 Release : 33
-
 ROM Status
-
   Page 1 Certified  : YES
-
   Segment-1 State   : INITIALIZED
-
   Segment-2 State   : UNOWNED
-
   Segment-2 Owner ID : 0
-
   Segment-3 State   : UNOWNED
-
   Segment-3 Owner ID : 0
-
 ----------------------------------------------------------------------
-
 Starting load...
-
   Establish Segment 2 Owner command successful (25.339 seconds).
-
   Trying to open coprocessor (max 90-second delay)...
-
 ----------------------------------------------------------------------
-
 Starting load...
-
   Load Segment-2 command successful (98.583 seconds).
-
   Trying to open coprocessor (max 90-second delay)...
-
 ----------------------------------------------------------------------
-
 Starting load...
-
   Establish Segment-3 Owner command successful (31.689 seconds).
-
   Trying to open coprocessor (max 90-second delay)...
-
 ----------------------------------------------------------------------
-
 Starting load...
-
   Load Segment-3 command successful (92.808 seconds).
-
   Microcode download ended successfully! 
-
 ----------------------------------------------------------------------
-
   Finished  : Wed Aug 30 16:53:06 2017
-
 ----------------------------------------------------------------------
-</nowiki>
+</pre>
 
 * Start the CCA Node Management Utility
 ** cd /opt/ibm/4767/cnm &amp;&amp; ./csulcnm
@@ -581,23 +455,14 @@ Starting load...
 
 * Set up the Administrator access role
 
-
-
-Access Control - Roles
-
-New
-
-Role ID: admin
-
-Comment: administrator
-
-Strength: 50
-
-Check all valid days
-
-Enable All
-
-Load - OK - Cancel
+**Access Control - Roles
+**New
+**Role ID: admin
+**Comment: administrator
+**Strength: 50
+**Check all valid days
+**Enable All
+**Load - OK - Cancel
 
 
 
@@ -612,31 +477,18 @@ Load - OK - Cancel
 
 
 
-Access Control - Profiles
-
-New
-
-User ID: subras
-
-Comment: Sub Swaminathan
-
-set a long expiration date and passphrase expiration date
-
-Role: admin
-
-Load - OK – Cancel
-
-
-
-
-
+***Access Control - Profiles
+***New
+***User ID: subras
+***Comment: Sub Swaminathan
+***set a long expiration date and passphrase expiration date
+***Role: admin
+***Load - OK – Cancel
 
 
 * Log on with an administrator profile
 
-
-
-File - Passphrase logon
+**File - Passphrase logon
 
 
 
@@ -646,28 +498,16 @@ File - Passphrase logon
 
 * Limit the DEFAULT access role. This is the role in effect when there is no profile login.
 
-
-
-Access Control - Roles
-
-DEFAULT - Edit
-
-Disable All
-
-Select
-
-	008E Generate Key - Permit
-
-	0103 PKA96 Key Generate - Permit
-
-	0110 Set Clock - Permit
-
-	011B Force User Logoff – Permit
-
-	012A Encipher - Permit
-
-	Load, OK, Cancel
-
+**Access Control - Roles
+**DEFAULT - Edit
+**Disable All
+**Select
+***	008E Generate Key - Permit
+***	0103 PKA96 Key Generate - Permit
+***	0110 Set Clock - Permit
+***	011B Force User Logoff – Permit
+***	012A Encipher - Permit
+**Load, OK, Cancel
 
 
 
@@ -765,73 +605,40 @@ Cancel
 
 
 
-Access Control - Roles
-
-New
-
-Role ID: signer
-
-Comment: signer
-
-Strength: 50
-
-Check all valid days
-
-0100 PKA96 Digital Signature Generate - Permit
-
-0101 PKA96 Digital Signature Verify - Permit
-
-0103 PKA96 Key Generate - Permit
-
-0114 Change User Profile Authentication Data
-
-011E PKA Encipher Clear Key***
-
-011F PKA Decipher Key Data***
-
-012A Encipher Data Using AES
-
-Load - OK - Cancel
-
+**Access Control - Roles
+**New
+**Role ID: signer
+**Comment: signer
+**Strength: 50
+**Check all valid days
+** Select
+***0100 PKA96 Digital Signature Generate - Permit
+***0101 PKA96 Digital Signature Verify - Permit
+***0103 PKA96 Key Generate - Permit
+***0114 Change User Profile Authentication Data
+***011E PKA Encipher Clear Key***
+***011F PKA Decipher Key Data***
+***012A Encipher Data Using AES
+**Load - OK - Cancel
 
 
 *** These are only required for the encrypt/decrypt application, not for code signing.
 
 
-
-
-
-
-
-
-
-
-
-
-
 * Load the function control vector
 
+**Crypto Node - Authorization - Load
 
+**Enter path or folder name: /opt/ibm/4767/cnm/
 
-Crypto Node - Authorization - Load
+**Files: 
 
-Enter path or folder name: /opt/ibm/4767/cnm/
+**fcv_td4kECC521_ECDSA.crt(4767)
 
-Files: 
-
-fcv_td4kECC521_ECDSA.crt(4767)
-
-OPEN - Yes - OK
-
-
-
-
+**OPEN - Yes - OK
 
 * Log out
-
-
-
-File - Logoff - Yes – OK
+**File - Logoff - Yes – OK
 
 
 
@@ -847,15 +654,7 @@ Master keys are wrapping keys or key encrypting keys. The ECC signing keys are e
 
 * Log on from CNM GUI with an administrator profile
 
-
-
-File - Passphrase logon
-
-
-
-* 
-
-
+**File - Passphrase logon
 
 for MK = 
 
@@ -944,14 +743,9 @@ Master Key - AES Master Key - Auto Set - Yes
 
 Create an id to run the framework
 
-# groupadd signers
-
-# useradd -G signers framework
-
-# passwd framework
-
-
-
+ # groupadd signers
+ # useradd -G signers framework
+ # passwd framework
 
 
 Dropbox setup
@@ -960,14 +754,9 @@ The following design was adapted from : https://wiki.archlinux.org/index.php/SFT
 
 
 
-# mkdir /home/dropbox
-
-# chmod 770 /home/dropbox
-
-# chgrp signers /home/dropbox 
-
-
-
+ # mkdir /home/dropbox
+ # chmod 770 /home/dropbox
+ # chgrp signers /home/dropbox 
 
 
 The following steps are run as the 'framework' user that will be running the signing framework.
