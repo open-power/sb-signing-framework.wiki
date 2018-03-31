@@ -63,7 +63,7 @@ The signing framework design uses SFTP and chroot jails to limit access to the s
 
 
 
-[[File:images/Flow.png|frame|none|624x349px|alt=|caption <br />
+[[File:images/Flow.png|frame|none|624x349px|alt=|<br />
 Illustration 1: Signing Process Flow]]
 
 * Target platform is Linux
@@ -160,7 +160,7 @@ The design includes several features to support remote administration. The overa
 
 == <span id="anchor-12"></span>Signing Dropbox Flow ==
 
-[[File:images/DigitalSign.png|frame|none|412x812px|alt=|caption <br />
+[[File:images/SigningFlow.png|frame|none|412x812px|alt=|<br />
 Illustration 2: Signing Dropbox Flow]]
 
 # On the build server the signer generates a unique identifier for this signing transaction (ex: &lt;hostname&gt;_&lt;timestamp&gt;)
@@ -282,7 +282,7 @@ Do these steps only once. '''Definitely do not initialize the coprocessor once i
 * /opt/ibm/4767/clu/csulclu -c ST 
 
 
-
+ <nowiki>
 Coprocessor Load Utility (CLU) version 5.3.12
 
 ----------------------------------------------------------------------
@@ -448,7 +448,7 @@ Starting load...
   Finished  : Wed Aug 30 16:45:30 2017
 
 ----------------------------------------------------------------------
-
+</nowiki>
 
 
 <ul>
@@ -470,7 +470,7 @@ Starting load...
 * ** cd /opt/ibm/4767/clu &amp;&amp; ./csulclu -c PL -d establish_ownership_then_emergency_reload_seg2_seg3_xip_5.3.12.clu
 
 
-
+ <nowiki>
 ----------------------------------------------------------------------
 
               Coprocessor Load Utility (CLU) version 5.3.12 
@@ -558,6 +558,7 @@ Starting load...
   Finished  : Wed Aug 30 16:53:06 2017
 
 ----------------------------------------------------------------------
+</nowiki>
 
 * Start the CCA Node Management Utility
 ** cd /opt/ibm/4767/cnm &amp;&amp; ./csulcnm
@@ -575,8 +576,6 @@ Starting load...
 ** Crypto Node – Time, Set
 
 
-
-===  ===
 
 === <span id="anchor-23"></span>Administrator Access Roles ===
 
@@ -641,10 +640,6 @@ File - Passphrase logon
 
 
 
-
-
-
-
 === <span id="anchor-25"></span>Default Access Role ===
 
 
@@ -661,17 +656,17 @@ Disable All
 
 Select
 
-008E Generate Key - Permit
+	008E Generate Key - Permit
 
-0103 PKA96 Key Generate - Permit
+	0103 PKA96 Key Generate - Permit
 
-0110 Set Clock - Permit
+	0110 Set Clock - Permit
 
-011B Force User Logoff – Permit
+	011B Force User Logoff – Permit
 
-012A Encipher - Permit
+	012A Encipher - Permit
 
-Load, OK, Cancel
+	Load, OK, Cancel
 
 
 
@@ -1174,7 +1169,7 @@ Validate sign requestor
 
 # Validate the email is signed by the requestor. This is done by looking for the following text in the Lotus Notes email client:
 
-[[File:Pictures/10000000000000AD000000100491F8A5DD8350CD.png|230x21px]]
+[[File:images/DigitalSign.png|230x21px]]
 
 # Verify from a project auditor of the requested project that the signer should be allowed access the signing server.
 # Verify the requested userid is not already in use and is 8 characters or less in length
