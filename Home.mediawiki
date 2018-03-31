@@ -1299,16 +1299,14 @@ The following steps can be used to setup the signing server to the requirements 
 Update the following fields in framework.cfg:
 * Set admins property to appropriate email addresses
 * Change list of projects to following:
-<pre>
-audit=audit.cfg
-password_change=password_change.cfg
-getpubkeyecc=getpubkeyecc.cfg
-sign_ecc_pwr_hw_key_a=signecc/signecc-hwa.cfg
-sign_ecc_pwr_hw_key_b=signecc/signecc-hwb.cfg
-sign_ecc_pwr_hw_key_c=signecc/signecc-hwc.cfg
-sign_ecc_pwr_fw_key_p=signecc/signecc-swp.cfg
-</pre>
 
+** audit=audit.cfg
+** password_change=password_change.cfg
+** getpubkeyecc=getpubkeyecc.cfg
+** sign_ecc_pwr_hw_key_a=signecc/signecc-hwa.cfg
+** sign_ecc_pwr_hw_key_b=signecc/signecc-hwb.cfg
+** sign_ecc_pwr_hw_key_c=signecc/signecc-hwc.cfg
+** sign_ecc_pwr_fw_key_p=signecc/signecc-swp.cfg
 
 '''audit.cfg'''
 * Set the project administrator appropriately
@@ -1322,6 +1320,7 @@ sign_ecc_pwr_fw_key_p=signecc/signecc-swp.cfg
 * Set the project administrator appropriately
 
 '''Projects required for HW key signing:'''
+
 '''signecc/signecc-hwaux.cfg'''
 * No changes
 
@@ -1331,6 +1330,7 @@ sign_ecc_pwr_fw_key_p=signecc/signecc-swp.cfg
 * Set the authorized senders appropriately
 
 '''Projects required for FW key signing:'''
+
 '''signecc/signecc-swaux.cfg'''
 * Change cfg_files to 1
 * Comment out swq/swr configuration files
@@ -1341,5 +1341,6 @@ sign_ecc_pwr_fw_key_p=signecc/signecc-swp.cfg
 * Set the authorized senders appropriately
 
 '''Others:'''
+
 '''audit_archive.cfg / sender_validate.cfg'''
 * No changes
