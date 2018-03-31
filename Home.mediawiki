@@ -89,12 +89,12 @@ The following roles have been defined such that access to the signing server(s) 
 ** Provides support of signing server system and OS updates/patches
 ** Has local console root login access to signing server framework
 ** System/framework backup and recovery procedures
-** Control signing requestor access to signing server (See section [[#anchor-6|5.1.2]])
+** Control signing requestor access to signing server (See section [[#anchor-6|Signing server administrator steps]])
 *** Create/revoke platform linux user accounts
 *** Generate CCA signer role and profiles
 *** Manage review/revocation of CCA signers
 *** Setup SSH keys for signer dropbox support
-** Create new project keys using framework tools (See section [[#anchor-7|5.3]])
+** Create new project keys using framework tools (See section [[#anchor-7|Create New Project]])
 ** Has CCA administrator access
 ** Must NOT have access to the HSM master keys
 ** With root authority to the signing server this person could modify the framework to sign whatever they want. Because of this they must be trusted
@@ -157,7 +157,7 @@ The design includes several features to support remote administration. The overa
 [[File:images/SigningFlow.png|frame|none|412x812px|alt=|<br />Illustration 2: Signing Dropbox Flow]]
 
 # On the build server the signer generates a unique identifier for this signing transaction (ex: &lt;hostname&gt;_&lt;timestamp&gt;)
-# Signer generates a JSON request structure containing required fields. Details of the request structure are defined in [[#anchor-13|JSON Format]] section [[#anchor-13|3.5]]
+# Signer generates a JSON request structure containing required fields. Details of the request structure are defined in [[#anchor-13|JSON Format]]
 # The request JSON is stored in a file on the build machine. The name of the file is &lt;IDENTIFIER&gt;.request. 
 # Signer uploads the JSON file to the signing server using SFTP (ex: echo “put asdf_12345.request” | sftp argus1.rch.stglabs.ibm.com:dropbox/)
 # Signer uploads an empty file to notify the signing server to execute the request. The use of the .go file is to ensure the entire request (or response later) has been written before the server or client access the request file (ex: echo “put asdf_12345.request.go” | sftp argus1.rch.stglabs.ibm.com:dropbox/)
@@ -168,7 +168,7 @@ The design includes several features to support remote administration. The overa
 # Optionally: The framework may do an LDAP lookup to validate the signing user
 # The framework parses the request JSON and makes a call into the code-signing program
 # The code-signing program signs the code with the project specific signing key
-# The framework packages the result into a JSON response and stores in the signers dropbox with the filename &lt;IDENTIFIER&gt;.response and then creates the empty go file &lt;IDENTIFIER&gt;.response.go. Details of the response structure are define in [[#anchor-13|JSON Format]] section [[#anchor-13|3.5]]
+# The framework packages the result into a JSON response and stores in the signers dropbox with the filename &lt;IDENTIFIER&gt;.response and then creates the empty go file &lt;IDENTIFIER&gt;.response.go. Details of the response structure are define in [[#anchor-13|JSON Format]]
 # The signer on the build server is polling waiting for the signing response (ex: echo “get asdf_12345.response.go” | sftp argus1.rch.stglabs.ibm.com:dropbox/)
 # When the go is available the signer downloads the response (ex: echo “get asdf_12345.response “ | sftp argus1.rch.stglabs.ibm.com:dropbox/)
 # The signer parses the JSON response to retrieve the return status and results
@@ -702,9 +702,9 @@ To test the recovery mechanism and create a backup 4764 at the same time, insert
 
 A less useful method is to test recovery on the same 4764.
 
-# Install the framework. See section [[#anchor-31|4.4]] [[#anchor-31|Signing framework installation]]
-# Create a signer profile. See section [[#anchor-32|5.1]] [[#anchor-32|New Signer Setup]]
-# Create a signing key. See section [[#anchor-7|5.3]] [[#anchor-7|Create New Project]]
+# Install the framework. See section [[#anchor-31|Signing framework installation]]
+# Create a signer profile. See section [[#anchor-32|New Signer Setup]]
+# Create a signing key. See section [[#anchor-7|Create New Project]]
 # <span id="anchor-33"></span>Use the framework test program locally to sign a code blob. 
 
 
@@ -730,7 +730,7 @@ Master Key - AES Master Key - Auto Set - Yes
 
 
 # Sign again and verify that an error is returned. The message should say that the master key verification pattern is not valid. 
-# Restore the PKA and AES master keys. See section [[#anchor-28|4.3]] [[#anchor-28|Master Key Restore]].
+# Restore the PKA and AES master keys. See section [[#anchor-28|Master Key Restore]].
 # Sign a code blob and verify success. See this section step.
 
 
@@ -767,7 +767,7 @@ Install the signing framework:
  # (cd signecc && make)
  # export FRAMEWORK_CONFIG_FILE=$HOME/sb-signing-framework/src/signframework/framework.cfg
 
-Clone the framework configuration respository and apply configuration (IBM INTERNAL):
+'''IBM INTERNAL:''' Clone the framework configuration respository and apply configuration:
 
  # cd $HOME
  # git clone https://github.ibm.com/cjengel/signframework-cfg.git
@@ -775,7 +775,7 @@ Clone the framework configuration respository and apply configuration (IBM INTER
  # cd $HOME/sb-signing-framework/src/signframework
  # ./pullconfig $HOME/signframework-cfg
 
-
+'''EXTERNAL:''' Follow the instructions in section [[#anchor-170|Basic Framework Configuration]] to complete the configuration of the framework
 
 
 
@@ -799,9 +799,10 @@ Setup systemd files to auto-start the harness and start the framework (as root)
 
 Setup Other Utilities
 
-There are other utilities that can be setup to help administer the framework. See [[#anchor-35|5.5]] [[#anchor-35|Signer Validation]], [[#anchor-36|5.6]] [[#anchor-36|Coprocessor Clock]], [[#anchor-37|5.7]] [[#anchor-37|Dropbox File Cleanup]] and [[#anchor-38|5.9]] [[#anchor-38|Archiving Audit Logs]].
+There are other utilities that can be setup to help administer the framework. See [[#anchor-35|Signer Validation]], [[#anchor-36|Coprocessor Clock]], [[#anchor-37|Dropbox File Cleanup]] and [[#anchor-38|Archiving Audit Logs]].
 
 == <span id="anchor-41"></span><span id="anchor-42"></span>Signing Client ==
+The signing client setup must be done on any machine that will be used to access the signing server.
 
 === <span id="anchor-43"></span>Client Installation ===
 
@@ -866,10 +867,10 @@ Your identification has been saved in /home/cengel/.ssh/id_rsa.sign.
 Your public key has been saved in /home/cengel/.ssh/id_rsa.sign.pub.
 </pre>
 
-# Send the public key file as an attachment to the signing server administrator via a signed Lotus note and include :
+# Send the public key file as an email attachment to the signing server administrator and include :
 ## The name of the project you are requesting access to
 ## The userid on the system to create
-# When writing the email, under 'Delivery Options' – 'Security Options', check 'Sign'.
+# '''IBM INTERNAL:'''When writing the email, under 'Delivery Options' – 'Security Options', check 'Sign'.
 
 === <span id="anchor-6"></span>Signing server administrator steps ===
 
@@ -877,9 +878,9 @@ These steps use the example username 'ccasign1', the username in the examples mu
 
 Validate sign requestor
 
-# Validate the email is signed by the requestor. This is done by looking for the following text in the Lotus Notes email client:
+# '''IBM Internal:''' Validate the email is signed by the requestor. This is done by looking for the following text in the Lotus Notes email client:
 
-[[File:images/DigitalSign.png|230x21px]]
+[[File:images/DigitalSign.png|frame|none|230x21px]]
 
 # Verify from a project auditor of the requested project that the signer should be allowed access the signing server.
 # Verify the requested userid is not already in use and is 8 characters or less in length
@@ -930,7 +931,7 @@ Run the following as the signing framework id (framework) to generate the strong
 # Delete the SSH public key (/etc/ssh/authorized_keys/&lt;userid&gt;)
 # Restart SSH
 # Remove user from project configuration files
-# Restart the framework (See [[#anchor-48|5.4]] [[#anchor-48|Stopping and Restarting the Framework]])
+# Restart the framework (See [[#anchor-48|Stopping and Restarting the Framework]])
 
 
 
@@ -957,7 +958,7 @@ Each project has a &quot;project administrator&quot;. This person is responsible
 * The signing framework developer sends a request to the signing server admin to generate new project signing keys. The developer must provide the following:
 
 ** .tok and .bin filenames to use
-** Directory in framework to store them
+** Directory in framework to store them, currently signecc
 ** Key type to generate RSA vs ECC
 ** Email address of project administrator
 
@@ -970,28 +971,19 @@ The following steps are run under the userid running the framework
 * If developer requested to store in a subdir
 
  # cd <subdir>
-
-* For 2048-bit RSA keys
-** May be ../keygen if in subdir
-
- # ./keygen -k <tokfile> -p <binfile>
-
-* For ECC keys
-** May be ../keygeneccp521 if in subdir
-
- # ./keygeneccp521 -k <tokfile> -p <binfile>
+ # ../keygeneccp521 -k <tokfile> -p <binfile>
 
 * Send the public and encrypted private keys to the project admin
 * Run once per admin email address
 
  # ./sendkeys "<ProjectName>" <binfile> <tokfile> <email addr>
 
-* Archive the project keys (IBM INTERNAL)
+* '''IBM INTERNAL:''' Archive the project keys
  # cp <binfile> <tokfile> $HOME/signframework-cfgs/keys
  # cd $HOME/signframework-cfgs
  # git commit -m “Project Keys” -a &amp;&amp; git push
-* Archive the project keys (NON-IBM)
-The binfile and tokfile must be archived somewhere off the signing server to allow recovery in the case where the signing server fails.
+* '''EXTERNAL:''' Archive the project keys
+** The public and encrypted private key must be archived somewhere off the signing server to allow recovery in the case where the signing server fails.
 
 == <span id="anchor-48"></span><span id="anchor-49"></span>Stopping and Restarting the Framework ==
 
@@ -1041,7 +1033,7 @@ Simpler and recommended is to add a cron job to set the coprocessor clock, perha
 
  @monthly cd /home/framework/sb-signing-framework/src/signframework && (./setclock > logs/sc.log) 2> logs/sc.err
 
-If you are not familiar with Unix cron jobs, see [[#anchor-51|5.5]] [[#anchor-50|Signer Validation]] for details.
+If you are not familiar with Unix cron jobs, see [[#anchor-50|Signer Validation]] for details.
 
 == <span id="anchor-37"></span>Dropbox File Cleanup ==
 
@@ -1071,7 +1063,7 @@ A ‘verbose’ option permits remote debugging of the programs themselves.
 
 Problems cannot be fixed remotely. Because of the security threat, there is no provision for remote writing of configuration files. Only a local framework or project administrator can fix problems.
 
-Example of pulling the framework configuration (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build and run the client):
+Example of pulling the framework configuration (See [[#anchor-42|Signing Client]] to build and run the client):
 
  # ./sf_client -project audit -param "-fc" -epwd ~/private/epwd.txt -comments "Pulling framework config" -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -o framework.cfg
 
@@ -1085,7 +1077,7 @@ Recommended is to add a cron job to archive the audit logs, perhaps monthly. E.g
 
  @monthly cd /home/framework/sb-signing-framework/src/signframework && (./audit_archive -cfg audit_archive.cfg > logs/aa.log) 2> logs/aa.err
 
-If you are not familiar with Unix cron jobs, see [[#anchor-51|5.5]] [[#anchor-50|Signer Validation]] for details.
+If you are not familiar with Unix cron jobs, see [[#anchor-50|Signer Validation]] for details.
 
 == <span id="anchor-57"></span>CCA Password ==
 
@@ -1093,7 +1085,7 @@ If you are not familiar with Unix cron jobs, see [[#anchor-51|5.5]] [[#anchor-50
 
 The administrator can recover a lost user password, as the framework logs it in the framework log file.
 
-It might be easier to simply generate a new one, as if it expired. See section [[#anchor-59|5.10.2]] [[#anchor-59|CCA Password Expiration]].
+It might be easier to simply generate a new one, as if it expired. See section [[#anchor-59|CCA Password Expiration]].
 
 === <span id="anchor-59"></span><span id="anchor-60"></span>CCA Password Expiration ===
 
@@ -1104,13 +1096,13 @@ The CCA user profile password expires based on the value in the framework config
 
 Administrator:
 
-The administrator does not know the plaintext passphrase, and so cannot change the Passphrase Expiration Date. Thus, the current procedure is to change the password back to ‘aaaaaa’ and then run the procedure to generate the password in section [[#anchor-6|5.1.2]] [[#anchor-6|Signing server administrator steps]].
+The administrator does not know the plaintext passphrase, and so cannot change the Passphrase Expiration Date. Thus, the current procedure is to change the password back to ‘aaaaaa’ and then run the procedure to generate the password in section [[#anchor-6|Signing server administrator steps]].
 
 
 User:
 
 The user can change their password using a framework project plug-in. Authorize all senders to call the ‘password_change’ project. 
-Run the request (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build and run the client):
+Run the request (See [[#anchor-42|Signing Client]] to build and run the client):
 
  # ./sf_client -project password_change -epwd ~/private/epwd.txt -comments "Changing Password" -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing
 
@@ -1131,7 +1123,7 @@ The options are:
 * project : getpubkey or getpubkeyecc
 * signproject [name of the signing project]
 
-Run the request (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build and run the client):
+Run the request (See [[#anchor-42|Signing Client]] to build and run the client):
 
  # ./sf_client -project getpubkey -param “-signproject athena” -epwd ~/private/epwd.txt -comments "Retrieving athena pubkey" -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -o athenakey.pub
 
@@ -1162,7 +1154,7 @@ The parameters are:
 * -payload : Input hash in a binary file for signing
 * -o : Output file to place signature
 
-Run the request (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build and run the client):
+Run the request (See [[#anchor-42|Signing Client]] to build and run the client):
 
  # ./sf_client -project athena -epwd ~/private/epwd.txt -comments "Signing FW with athena key" -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -payload fwhash -o athenakey.pub
 
@@ -1178,8 +1170,8 @@ There are several layers or backups, in order of decreasing down time in case of
 
 These MUST be backed up. If either is lost, the administrator cannot recover from a server or coprocessor card failure. That is, the down time is forever.
 
-* Master Keys - See section [[#anchor-26|4.2.6]] [[#anchor-26|Master Key Generation]]
-* Signing Keys - See section [[#anchor-7|5.3]] [[#anchor-7|Create New Project]]
+* Master Keys - See section [[#anchor-26|Master Key Generation]]
+* Signing Keys - See section [[#anchor-7|Create New Project]]
 
 === <span id="anchor-67"></span>Coprocessor Card ===
 
@@ -1187,7 +1179,7 @@ There SHOULD be a backup coprocessor card. Otherwise, a card failure causes down
 
 The current plan is to use the existing, off-network coprocessor card as a backup.
 
-The master keys should be preinstalled in the backup coprocessor. This both saves down time and validates that the saved master keys are correct. See section [[#anchor-28|4.3]] [[#anchor-28|Master Key Restore]].
+The master keys should be preinstalled in the backup coprocessor. This both saves down time and validates that the saved master keys are correct. See section [[#anchor-28|Master Key Restore]].
 
 New CCA accounts and passwords must be created.
 
@@ -1205,7 +1197,7 @@ While migrating the master key permits simple migration of the signing keys, the
 
 Here are two alternatives:
 
-* Generate a second password. This can be done in advance for section [[#anchor-32|5.1]]. For the others, it must be done after the server is brought on line. It can be automated if a program is written to parse and sort the project configuration file authorized signers.
+* Generate a second password. This can be done in advance for section [[#anchor-32|New Signer Setup]]. For the others, it must be done after the server is brought on line. It can be automated if a program is written to parse and sort the project configuration file authorized signers.
 
 * Write a program to migrate the existing passwords. The end user can do this. The administrator can do it assuming that the framework log file is available.
 == <span id="anchor-170"></span>Basic Framework Configuration ==
