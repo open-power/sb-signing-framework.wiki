@@ -63,7 +63,7 @@ The signing framework design uses SFTP and chroot jails to limit access to the s
 
 
 
-[[File:Pictures/100000000000049400000291DCB80F446DBEC19B.png|frame|none|624x349px|alt=|caption <br />
+[[File:images/Flow.png|frame|none|624x349px|alt=|caption <br />
 Illustration 1: Signing Process Flow]]
 
 * Target platform is Linux
@@ -160,7 +160,7 @@ The design includes several features to support remote administration. The overa
 
 == <span id="anchor-12"></span>Signing Dropbox Flow ==
 
-[[File:Pictures/10000000000001EA00000320AAC994E362759CB7.png|frame|none|412x812px|alt=|caption <br />
+[[File:images/DigitalSign.png|frame|none|412x812px|alt=|caption <br />
 Illustration 2: Signing Dropbox Flow]]
 
 # On the build server the signer generates a unique identifier for this signing transaction (ex: &lt;hostname&gt;_&lt;timestamp&gt;)
