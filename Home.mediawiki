@@ -711,9 +711,7 @@ A less useful method is to test recovery on the same 4764.
 
 In this example, the masterkey.bin is signed by athenakey.tok, the signature goes to sig.bin, the output message is appended to obody.txt, and the audit log is athena.log. 
 
-
-
-&gt; framework_test -obody obody.txt -sender sender -di masterkey.bin -do sig.bin -log athena.log -key athenakey.tok -usr backups -pwd aaaaaa
+ # framework_test -obody obody.txt -sender sender -di masterkey.bin -do sig.bin -log athena.log -key athenakey.tok -usr backups -pwd aaaaaa
 
 
 
@@ -741,7 +739,7 @@ Master Key - AES Master Key - Auto Set - Yes
 
 === <span id="anchor-34"></span>Framework Setup ===
 
-Create an id to run the framework
+Create an id to run the framework (as root)
 
  # groupadd signers
  # useradd -G signers framework
@@ -752,8 +750,6 @@ Dropbox setup
 
 The following design was adapted from : https://wiki.archlinux.org/index.php/SFTP_chroot
 
-
-
  # mkdir /home/dropbox
  # chmod 770 /home/dropbox
  # chgrp signers /home/dropbox 
@@ -763,33 +759,21 @@ The following steps are run as the 'framework' user that will be running the sig
 
 Install the signing framework:
 
-cd $HOME
+ # cd $HOME
+ # git clone https://github.com/open-power/sb-signing-framework.git
+ # chmod 700 $HOME/sb-signing-framework
+ # cd $HOME/sb-signing-framework/src/signframework
+ # make
+ # (cd signecc && make)
+ # export FRAMEWORK_CONFIG_FILE=$HOME/sb-signing-framework/src/signframework/framework.cfg
 
-git clone https://github.com/open-power/sb-signing-framework.git
+Clone the framework configuration respository and apply configuration (IBM INTERNAL):
 
-chmod 700 $HOME/sb-signing-framework
-
-cd $HOME/sb-signing-framework/src/signframework
-
-make
-
-(cd signecc &amp;&amp; make)
-
-export FRAMEWORK_CONFIG_FILE=$HOME/sb-signing-framework/src/signframework/framework.cfg
-
-
-
-Clone the framework configuration respository and apply configuration:
-
-cd $HOME
-
-git clone https://github.ibm.com/cjengel/signframework-cfg.git
-
-chmod 700 $HOME/signframework-cfg
-
-cd $HOME/sb-signing-framework/src/signframework
-
-./pullconfig $HOME/signframework-cfg
+ # cd $HOME
+ # git clone https://github.ibm.com/cjengel/signframework-cfg.git
+ # chmod 700 $HOME/signframework-cfg
+ # cd $HOME/sb-signing-framework/src/signframework
+ # ./pullconfig $HOME/signframework-cfg
 
 
 
@@ -801,57 +785,21 @@ This is a one-time operation.
 
 Generate this key using the ‘frameworkkey_generate’ program. There are no required arguments.
 
-
-
-frameworkkey_generate
-
-chmod 440 masterkey.bin
-
-
+ # frameworkkey_generate
+ # chmod 440 masterkey.bin
 
 The program generates the master AES key used for CCA password security. It stores it in the file specified by the framework configuration.
 
+Setup systemd files to auto-start the harness and start the framework (as root)
 
-
-Setup systemd files to auto-start the harness and start the framework
-
-This section must be performed as root
-
-# cp /home/framework/sb-signing-framework/src/signframework/systemd/signframework.service /etc/systemd/system/
-
-# systemctl daemon-reload
-
-# systemctl enable signframework
-
-# systemctl start signframework
-
-
+ # cp /home/framework/sb-signing-framework/src/signframework/systemd/signframework.service /etc/systemd/system/
+ # systemctl daemon-reload
+ # systemctl enable signframework
+ # systemctl start signframework
 
 Setup Other Utilities
 
 There are other utilities that can be setup to help administer the framework. See [[#anchor-35|5.5]] [[#anchor-35|Signer Validation]], [[#anchor-36|5.6]] [[#anchor-36|Coprocessor Clock]], [[#anchor-37|5.7]] [[#anchor-37|Dropbox File Cleanup]] and [[#anchor-38|5.9]] [[#anchor-38|Archiving Audit Logs]].
-
-=== <span id="anchor-39"></span>Framework Test ===
-
-
-
-The framework ships with several test programs. Depending on the framework install method, these script make have to be made executable.
-
-
-
-The regression test uses a project named ‘athena’ and a project configuration file ‘athena.cfg’. Create a test project signing key ‘athenakey.tok’. See Section [[#anchor-40|5.3.1]] [[#anchor-40|Project Creation Process]].
-
-
-
-With the framework stopped:
-
-
-
-regress2.sh
-
-regress3.sh
-
-
 
 == <span id="anchor-41"></span><span id="anchor-42"></span>Signing Client ==
 
@@ -861,63 +809,43 @@ The signing and administration client is in the same source repository as the si
 
 Client Dependencies
 
-# yum install gcc json-c json-c-devel libcurl make
+ # yum install gcc json-c json-c-devel libcurl make
 
 
 
 Build Client
 
-cd $HOME
-
-git clone https://github.com/open-power/sb-signing-framework.git
-
-cd $HOME/sb-signing-framework/src/client
-
-make
-
-
+ # cd $HOME
+ # git clone https://github.com/open-power/sb-signing-framework.git
+ # cd $HOME/sb-signing-framework/src/client
+ # make
 
 === <span id="anchor-44"></span>Client Execution ===
 
 For the latest documentation run './''sf_client -h'''.
+<pre>
+# ./sf_client -h
 
-./''sf_client'' -h
-
-
-
-''sf_client'':
-
+sf_client:
 -h print usage help
 
-
-
 Required:
-
--project ''     - Name of the project
-
+-project  ''    - Name of the project
 -comments ''    - Identifier/Message for audit log
-
 -epwd 'path'    - File path to the hsm encrypted password
-
 -url ''         - sftp url. Example: sftp://user@address
-
 -pkey 'path'    - File path to the *encrypted* private key file
 
 Optional:
-
--payload &lt;path&gt; - File path to the binary to be signed
-
+-payload <path> - File path to the binary to be signed
 -param ''       - Parameters to be passed to the signing framework. Ex '-v' or '-h'
-
--o &lt;file&gt;       - output file to save the return payload
-
+-o <file>       - output file to save the return payload
 -stdout         - Displays the stdout from the server
 
 Debugging:
-
 -v              - verbose tracing
-
 -d              - debug mode - files will not be deleted
+</pre>
 
 = <span id="anchor-45"></span>Administration =
 
@@ -928,22 +856,15 @@ The following instructions are used to grant new signers access to the signing s
 === <span id="anchor-46"></span>Signer setup steps ===
 
 # Generate ssh key. The signer MUST use a passphrase to encrypt the SSH key and MUST create a unique keypair for the signing process. To create a unique keypair enter in a unique file name when asked where to save the key.
-
-$ ssh-keygen 
-
+<pre>
+# ssh-keygen 
 Generating public/private rsa key pair.
-
-Enter file in which to save the key (/home/cengel/.ssh/id_rsa): '''/home/cengel/.ssh/id_rsa.sign'''
-
-Enter passphrase (empty for no passphrase): '''xxxxxxxxxxxxxxxx'''
-
-Enter same passphrase again: '''xxxxxxxxxxxxxxxx'''
-
+Enter file in which to save the key (/home/cengel/.ssh/id_rsa): /home/cengel/.ssh/id_rsa.sign
+Enter passphrase (empty for no passphrase): xxxxxxxxxxxxxxxx
+Enter same passphrase again: xxxxxxxxxxxxxxxx
 Your identification has been saved in /home/cengel/.ssh/id_rsa.sign.
-
 Your public key has been saved in /home/cengel/.ssh/id_rsa.sign.pub.
-
-
+</pre>
 
 # Send the public key file as an attachment to the signing server administrator via a signed Lotus note and include :
 ## The name of the project you are requesting access to
@@ -971,63 +892,35 @@ Place the signers SSH public key in a temporary file (ex ~/ccasign1.pub)
 
 Run the following as root:
 
-# cd /home/framework/sb-signing-framework/src/signframework/
-
-# ./adddropbox ccasign1 ~/ccasign1.pub
+ # cd /home/framework/sb-signing-framework/src/signframework/
+ # ./adddropbox ccasign1 ~/ccasign1.pub
 
 
 
 Create signer profile on CCA
 
-
-
 Start cnm and log in as a CCA administrator
 
-# /opt/ibm/4767/cnm/csulcnm
-
-
-
-File – Passphrase Logon
-
-Access Control – Profiles – New
-
-
-
-Fill in the following:
-
-User ID (ccasign1) ''←'' Set to requested userid
-
-Comment
-
-Expiration Date
-
-Role (signer)
-
-Passphrase (aaaaaa)  ''←''-- Enter password as shown
-
-Load – OK – Cancel
-
-
+* /opt/ibm/4767/cnm/csulcnm
+**File – Passphrase Logon
+**Access Control – Profiles – New
+**Fill in the following:
+***User ID (ccasign1) ''←'' Set to requested userid
+***Comment
+***Expiration Date
+***Role (signer)
+***Passphrase (aaaaaa)  ''←''-- Enter password as shown
+**Load – OK – Cancel
 
 A strong passphrase will be generated and encrypted in the next step.
-
-
-
-
 
 Generate a strong signer passhrase
 
 Run the following as the signing framework id (framework) to generate the strong passphrase and email to the sign requestor
 
-
-
-
-
-cd ~/sb-signing-framework/src/signframework
-
-export FRAMEWORK_CONFIG_FILE=$PWD/framework.cfg
-
-./password_generate -profile ccasign1 -sender ccasign1[mailto:fred@email.com @email.com]
+ # cd ~/sb-signing-framework/src/signframework
+ # export FRAMEWORK_CONFIG_FILE=$PWD/framework.cfg
+ # ./password_generate -profile ccasign1 -sender ccasign1[mailto:fred@email.com @email.com]
 
 
 
@@ -1043,37 +936,17 @@ export FRAMEWORK_CONFIG_FILE=$PWD/framework.cfg
 
 == <span id="anchor-7"></span>Create New Project ==
 
-
-
 Do '''NOT''' test on the production server. The production server should only sign GA code!
-
-
-
 A new signing program should be thoroughly tested by both the framework developer and at least one signer.
-
-
-
 Projects can share a program if applicable.
-
-
-
 Each project has a &quot;project administrator&quot;. This person is responsible for:
-
-
-
 * Backing up the signing key.
 * Authorizing signers. The project administrator may or may not be authorized to sign.
 * Authorizing people to receive notification of a signing event.
 
-
-
 === <span id="anchor-40"></span>Project Creation Process ===
 
-
-
 # The project administrator should supply the following to the signer framework developer:
-
-
 
 * A short descriptive name for the project. The users will specify this name in a signing request email.
 * The name of an existing signing program, or the source for a new program.
@@ -1081,78 +954,55 @@ Each project has a &quot;project administrator&quot;. This person is responsible
 * The CCA profile ids of authorized signers
 * The email addresses of additional people who should receive notification of each signing event.
 
-
-
 # The signing framework developer sends a request to the signing server admin to generate new project signing keys. The developer must provide the following:
 
-* ** .tok and .bin filenames to use
-** Directory in framework to store them
-** Key type to generate RSA vs ECC
-** Email address of project administrator
-
-
+* .tok and .bin filenames to use
+* Directory in framework to store them
+* Key type to generate RSA vs ECC
+* Email address of project administrator
 
 # The signing server admin will generate the requested project keys and send them to the project administrator
 
 The following steps are run under the userid running the framework
 
-cd $HOME/sb-signing-framework/src/signframework
+ # cd $HOME/sb-signing-framework/src/signframework
 
 # If developer requested to store in a subdir
 
-cd &lt;subdir&gt;
-
-
+ # cd <subdir>
 
 # For 2048-bit RSA keys
 
 # May be ../keygen if in subdir
 
-./keygen -k &lt;tokfile&gt; -p &lt;binfile&gt;
-
-
+ # ./keygen -k <tokfile> -p <binfile>
 
 # For ECC keys
 
 # May be ../keygeneccp521 if in subdir
 
-./keygeneccp521 -k &lt;tokfile&gt; -p &lt;binfile&gt;
-
-
+ # ./keygeneccp521 -k <tokfile> -p <binfile>
 
 # Send the public and encrypted private keys to the project admin
 
 # Run once per admin email address
 
-./sendkeys &quot;&lt;ProjectName&gt;&quot; &lt;binfile&gt; &lt;tokfile&gt; &lt;email addr&gt;
+ # ./sendkeys "<ProjectName>" <binfile> <tokfile> <email addr>
 
-
-
-# Archive the project keys
-
-cp &lt;binfile&gt; &lt;tokfile&gt; $HOME/signframework-cfgs/keys
-
-cd $HOME/signframework-cfgs
-
-git commit -m “Project Keys” -a &amp;&amp; git push
-
-
+# Archive the project keys (IBM INTERNAL)
+ # cp <binfile> <tokfile> $HOME/signframework-cfgs/keys
+ # cd $HOME/signframework-cfgs
+ # git commit -m “Project Keys” -a &amp;&amp; git push
+# Archive the project keys (NON-IBM)
+The binfile and tokfile must be archived somewhere off the signing server to allow recovery in the case where the signing server fails.
 
 == <span id="anchor-48"></span><span id="anchor-49"></span>Stopping and Restarting the Framework ==
 
-
-
 The framework stops or restarts in under 1 second if it is idle, but can take longer if it is processing requests.
-
-
 
 Stop the framework by creating the file specified by stop_file, typically using the Unix command ‘touch’ command.
 
-
-
 Restart the framework by creating the file specified by ‘restart_file’, typically using the Unix command ‘touch’ command.
-
-
 
 == <span id="anchor-50"></span><span id="anchor-35"></span><span id="anchor-51"></span>Signer Validation ==
 
@@ -1160,46 +1010,27 @@ Restart the framework by creating the file specified by ‘restart_file’, typi
 
 Use the sender_validate program to periodically validate that the senders for each project still require authorization. This program scans each project configuration file. It sends an email to the project administrator with a list of the currently authorized senders.
 
-
-
 The program runs outside the signer framework to keep the framework small and thus more secure.
-
-
 
 * Run the program manually from the command line at any time.
 * Run the program automatically using a cron job. A sample cron file might look like this:
-
-
-
+<pre>
 MAILTO=signadmin@email.com
-
 FRAMEWORK_CONFIG_FILE=/home/framework/sb-signing-framework/src/signframework/framework.cfg
 
-
-
-@weekly cd /home/framework/sb-signing-framework/src/signframework &amp;&amp; (./sender_validate -cfg sender_validate.cfg &gt; logs/sv.log) 2&gt; logs/sv.err
-
+@weekly cd /home/framework/sb-signing-framework/src/signframework && (./sender_validate -cfg sender_validate.cfg > logs/sv.log) 2> logs/sv.err
+</pre>
 
 
 To install this cron file (named sender_validate.cron) as the framework id:
 
-
-
-crontab -r ; crontab sender_validate.cron ; crontab -l
-
-
+ # crontab -r ; crontab sender_validate.cron ; crontab -l
 
 Root privilege is not required. See the cron man pages for more options besides @weekly.
 
-
-
 == <span id="anchor-52"></span><span id="anchor-36"></span><span id="anchor-53"></span>Coprocessor Clock ==
 
-
-
 At login, the coprocessor compares the login time from the host to its internal clock. If the clocks differ by more than 5 minutes, the log in is rejected to protect against replays. Thus, the coprocessor clock must be periodically to compensate for drift.
-
-
 
 If the login fails, the administrator must:
 
@@ -1209,19 +1040,11 @@ If the login fails, the administrator must:
 # Adjust the server clock back to the correct time.
 # Set the coprocessor clock.
 
-
-
 Simpler and recommended is to add a cron job to set the coprocessor clock, perhaps monthly. A setclock program is part of the framework. Add this line to the cron file:
 
-
-
-@monthly cd /home/framework/sb-signing-framework/src/signframework &amp;&amp; (./setclock &gt; logs/sc.log) 2&gt; logs/sc.err
-
-
+ @monthly cd /home/framework/sb-signing-framework/src/signframework &amp;&amp; (./setclock &gt; logs/sc.log) 2&gt; logs/sc.err
 
 If you are not familiar with Unix cron jobs, see [[#anchor-51|5.5]] [[#anchor-50|Signer Validation]] for details.
-
-
 
 == <span id="anchor-37"></span>Dropbox File Cleanup ==
 
@@ -1229,17 +1052,13 @@ The framework doesn't remove files from the dropbox after the completion of a re
 
 Add this line to the cron file:
 
-@weekly cd /home/framework/sb-signing-framework/src/signframework &amp;&amp; (./cleandropbox /home/dropbox &gt; logs/clean.log) 2&gt; logs/clean.err
+ @weekly cd /home/framework/sb-signing-framework/src/signframework &amp;&amp; (./cleandropbox /home/dropbox &gt; logs/clean.log) 2&gt; logs/clean.err
 
 
 
 == <span id="anchor-54"></span><span id="anchor-55"></span><span id="anchor-56"></span>Reading Audit logs and Configuration Files ==
 
-
-
 Reading audit logs and configuration files uses the existing framework. An authorized administrator can call an audit program, which is just another signer program to the framework. This audit program supports these options:
-
-
 
 * -fc Return the framework configuration file
 * -fl Return the framework audit log
@@ -1247,174 +1066,93 @@ Reading audit logs and configuration files uses the existing framework. An autho
 * -pl projectReturn any project audit log file
 * -pauxReturn any project auxiliary configuration file
 
-
-
 The options to return configuration files permit remote diagnosis of errors in these files.
-
-
 
 The options to return audit logs permit remote access to these logs by framework or project administrator.
 
-
-
 A ‘verbose’ option permits remote debugging of the programs themselves.
-
-
 
 Problems cannot be fixed remotely. Because of the security threat, there is no provision for remote writing of configuration files. Only a local framework or project administrator can fix problems.
 
-
-
 Example of pulling the framework configuration (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build and run the client):
 
-./''sf_client'' -project audit -param &quot;-fc&quot; -epwd ~/private/epwd.txt -comments &quot;Pulling framework config&quot; -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -o framework.cfg
+ # ./''sf_client'' -project audit -param &quot;-fc&quot; -epwd ~/private/epwd.txt -comments &quot;Pulling framework config&quot; -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -o framework.cfg
 
 
 
 == <span id="anchor-38"></span>Archiving Audit Logs ==
 
-
-
 Since the signing server cannot connect to a backup facility, the audit_archive program can periodically email the framework audit log to the framework administrators and all project audit logs to the project administrator.
-
-
 
 Recommended is to add a cron job to archive the audit logs, perhaps monthly. E.g., add this line to the cron file:
 
-
-
-@monthly cd /home/framework/sb-signing-framework/src/signframework &amp;&amp; (./audit_archive -cfg audit_archive.cfg &gt; logs/aa.log) 2&gt; logs/aa.err
-
-
+ @monthly cd /home/framework/sb-signing-framework/src/signframework &amp;&amp; (./audit_archive -cfg audit_archive.cfg &gt; logs/aa.log) 2&gt; logs/aa.err
 
 If you are not familiar with Unix cron jobs, see [[#anchor-51|5.5]] [[#anchor-50|Signer Validation]] for details.
 
 == <span id="anchor-57"></span>CCA Password ==
 
-
-
 === <span id="anchor-58"></span>CCA Lost Password ===
-
-
 
 The administrator can recover a lost user password, as the framework logs it in the framework log file.
 
-
-
 It might be easier to simply generate a new one, as if it expired. See section [[#anchor-59|5.10.2]] [[#anchor-59|CCA Password Expiration]].
-
-
 
 === <span id="anchor-59"></span><span id="anchor-60"></span>CCA Password Expiration ===
 
-
-
 The CCA user profile password expires based on the value in the framework configuration file. The administrator can view the expiration date using cnm:
 
-
-
-File - Passphrase Logon
-
-Access Control - Profiles - (select a profile) - Edit
-
-
-
-I don’t know how to write a secure “your password is going to expire soon” program, though.
-
-
+* File - Passphrase Logon
+* Access Control - Profiles - (select a profile) - Edit
 
 Administrator:
-
-
 
 The administrator does not know the plaintext passphrase, and so cannot change the Passphrase Expiration Date. Thus, the current procedure is to change the password back to ‘aaaaaa’ and then run the procedure to generate the password in section [[#anchor-6|5.1.2]] [[#anchor-6|Signing server administrator steps]].
 
 
-
 User:
 
-
-
 The user can change their password using a framework project plug-in. Authorize all senders to call the ‘password_change’ project. 
-
 Run the request (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build and run the client):
 
-./''sf_client'' -project password_change -epwd ~/private/epwd.txt -comments &quot;Changing Password&quot; -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing
-
-
-
-
+ # ./sf_client -project password_change -epwd ~/private/epwd.txt -comments "Changing Password" -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing
 
 === <span id="anchor-61"></span>CCA Login Failures ===
 
-
-
 It is unlikely that the user, or an attacker using the user’s profile, can exceed the CCA login failure maximum, which is currently hard coded to 3 - in CCA, not in the framework. The reason is that the encrypted password is digitally signed (HMAC’ed). An incorrect encrypted password will surely fail the signature check and not be applied to the card.
 
-
-
 The procedure to reset the failure count is:
-
-
-
-File - Passphrase Logon
-
-Access Control - Profiles - (select a profile) - Reset FC
-
-
-
-
+* File - Passphrase Logon
+* Access Control - Profiles - (select a profile) - Reset FC
 
 == <span id="anchor-62"></span><span id="anchor-63"></span>Getting a Signing Public Key ==
 
 A user sends a query to the server for the signing public key.
-
-
 
 The options are:
 
 * project : getpubkey or getpubkeyecc
 * signproject [name of the signing project]
 
-
-
 Run the request (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build and run the client):
 
-./''sf_client'' -project getpubkey -param “-signproject athena” -epwd ~/private/epwd.txt -comments &quot;Retrieving athena pubkey&quot; -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -o athenakey.pub
-
-
+ # ./sf_client -project getpubkey -param “-signproject athena” -epwd ~/private/epwd.txt -comments "Retrieving athena pubkey" -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -o athenakey.pub
 
 For getpubkey, an optional -format argument determines the format of the returned payload. The default is binary, and returns the public key as a big endian binary array. The value le32 returns the public key as a compilable little endian array of 32-bit integers as required by the UEFI verifier.
 
-
-
 The value pem returns the public key in pem format. This code has not been deployed on the production server yet.
-
-
 
 Other formats can be added as required.
 
-
-
 Currently, a user is authorized to get a public key only if they are authorized to run the project that uses the key. There is no particular security reason for this. It was done more as sample code for how a program can check sender authorization. The check may be removed.
-
-
 
 If the user has local access to the CCA key token, that can also run the getpubkey or getpubkeyecc program from their Linux command line.
 
-
-
 Note:
-
-
 
 It is incrementally better for the user to ask for the public key (as above) rather than receiving it in an unsolicited email.
 
-
-
 * The server administrator has to be trusted to form the email correctly and not substitute a bogus public key.
-
-
 
 == <span id="anchor-64"></span>Requesting a Project Signature ==
 
@@ -1427,11 +1165,9 @@ The parameters are:
 * -payload : Input hash in a binary file for signing
 * -o : Output file to place signature
 
-
-
 Run the request (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build and run the client):
 
-./''sf_client'' -project athena -epwd ~/private/epwd.txt -comments &quot;Signing FW with athena key&quot; -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -payload fwhash -o athenakey.pub
+ # ./sf_client -project athena -epwd ~/private/epwd.txt -comments "Signing FW with athena key" -url sftp://argus4 -pkey $HOME/.ssh/id_rsa_signing -payload fwhash -o athenakey.pub
 
 
 
@@ -1441,70 +1177,38 @@ Run the request (See [[#anchor-42|4.5]] [[#anchor-42|Signing Client]] to build a
 
 There are several layers or backups, in order of decreasing down time in case of failure.
 
-
-
 === <span id="anchor-66"></span>Master Key and Signing Keys ===
 
-
-
 These MUST be backed up. If either is lost, the administrator cannot recover from a server or coprocessor card failure. That is, the down time is forever.
-
-
 
 * Master Keys - See section [[#anchor-26|4.2.6]] [[#anchor-26|Master Key Generation]]
 * Signing Keys - See section [[#anchor-7|5.3]] [[#anchor-7|Create New Project]]
 
-
-
 === <span id="anchor-67"></span>Coprocessor Card ===
-
-
 
 There SHOULD be a backup coprocessor card. Otherwise, a card failure causes down time until a new card is purchased, which might entail the IBM capital approval process.
 
-
-
 The current plan is to use the existing, off-network coprocessor card as a backup.
 
-
-
 The master keys should be preinstalled in the backup coprocessor. This both saves down time and validates that the saved master keys are correct. See section [[#anchor-28|4.3]] [[#anchor-28|Master Key Restore]].
-
-
 
 New CCA accounts and passwords must be created.
 
 === <span id="anchor-68"></span>Signing Server ===
 
-
-
 There SHOULD be a backup signing server. Otherwise, a failure causes days of down time until a new server is found, software is installed, and accounts are created. 
-
-
 
 The existing coprocessor card is moved to the backup server. 
 
-
-
 My opinion is that servers are really cheap, perhaps free. Maintaining a backup server powered on permits the administrator to simultaneously create Linux and CCA accounts on both machines and move signing keys as they are created.
-
-
 
 === <span id="anchor-69"></span>Complications ===
 
-
-
 While migrating the master key permits simple migration of the signing keys, there is no current procedure to migrate user CCA accounts or passwords.
-
-
 
 Here are two alternatives:
 
-
-
 * Generate a second password. This can be done in advance for section [[#anchor-32|5.1]]. For the others, it must be done after the server is brought on line. It can be automated if a program is written to parse and sort the project configuration file authorized signers.
-
-
 
 * Write a program to migrate the existing passwords. The end user can do this. The administrator can do it assuming that the framework log file is available.
 
@@ -1512,15 +1216,11 @@ Here are two alternatives:
 
 There is only one of these framework configuration file. It contains mostly static data. The last entry, the project map, changes each time the administrator adds or deletes a project.
 
-
-
 '''framework.cfg file, changing parameters as required. Comments and blank lines are permitted. In general, the entries nearer the top will rarely change. The order of entries must not change.'''
 
 sample Edit the 
 
 This file contains:
-
-
 
 * Maximum limits for various input parameters. These are used as sanity checks against attacks using large data blocks.
 ** Lines, including the in the request comments and configuration files
@@ -1540,21 +1240,13 @@ This file contains:
 * Mapping of project name to project configuration file name. There must be at least one entry.
 ** In general, each project has a unique configuration file. There is no point in projects sharing a configuration file.
 
-
-
 Most entries are stable for the life of the application. The last item is likely to change as projects are added or deleted.
 
 === <span id="anchor-71"></span><span id="anchor-72"></span><span id="anchor-73"></span>Project Configuration ===
 
-
-
 There is one project configuration file per project. It contains mostly static data. The last entries, the project administrator, authorized senders and notification receivers, change each time the administrator adds or deletes an entry.
 
-
-
 This file contains:
-
-
 
 * Project program file name (typically the signer program).
 ** Each project may have a unique signer program. It is legal (and a long-term goal) for projects to share a program.
@@ -1575,46 +1267,26 @@ This file contains:
 ** The signing server software imposes no limit on the number of authorized signers. Management procedures may impose limits. Authorized users must be trusted to sign only final, GA builds that will be shipped, not test code.
 * Notification receiver count and email addresses to receive notification. There may be zero or more entries.
 
-
-
 === <span id="anchor-74"></span><span id="anchor-75"></span>Project Auxiliary Configuration File ===
-
-
 
 A project configuration file may reference an optional auxiliary configuration file. The framework does not open this file. It simply passes the file name on to the project program.
 
-
-
 The intent, however, is to specify additional input parameters. The framework cannot pass in these parameters because it only understands certain standard parameters, and it would be unwise to modify the framework program each time new project requirement arises. While the user could supply these parameters in an email, this is also unwise. First, it burdens the user with a task, when these parameters are in fact fixed for the project. Second, it opens an attack surface, where the user might intentionally supply incorrect parameters.
-
-
 
 The project program is encouraged, but not required, to use the configuration file parsing routines already part of the framework. Beyond the advantage of code reuse, the configuration file format will also be familiar to the signer framework administrator.
 
-
-
 Example use cases are:
-
-
 
 * The project program handles multiple digest algorithms (SHA-1, SHA-256). However, the selection is determined by the project, not by the user.
 * The project program requires multiple keys, while the framework only permits specification of one key.
 * The project program can output its response in several formats, depending on project requirements.
 * The project program sends email beyond the standard framework reply and notification. The file can specify the additional email addresses.
 
-
-
 = <span id="anchor-76"></span>Development =
-
-
 
 Development will be done by the signer framework developer. Signer applications are developed separately, but supported by the framework developer.
 
-
-
 A stub signer application is available, for debugging and for use as sample code. It will do the following:
-
-
 
 # Print the calling command line parameter to the output file
 # Test CCA log in/out
@@ -1622,78 +1294,43 @@ A stub signer application is available, for debugging and for use as sample code
 # Wrap the input attachment to the output file
 # Return success
 
-
-
 There will be two sets of everything, servers, configurations, etc. - for test and production.
-
-
 
 == <span id="anchor-77"></span>Code Structure ==
 
-
-
 A goal is to keep the existing signer programs intact. More likely, they will change, but in a way that retains a command line interface.
-
-
 
 Do not hard code variables in source code. When this document says that a value is ‘fixed’, it should come from configuration file that can be edited without affecting source code.
 
-
-
 == <span id="anchor-78"></span>Framework Program ==
 
-
-
 The framework program blocks waiting for files to be created in the dropbox after initialization. It supports these parameters.
-
-
 
 * -h Usage help
 * -v Verbose tracing
 
-
-
 At startup, initialization tracing will go to stdout, the command line screen. This helps the framework administrator debug configuration errors.
-
-
 
 Once the framework blocks it traces to the output response. This helps the user remotely debug errors. The user also receives the framework and project administrator email addresses, so error reports can be forwarded for support.
 
-
-
 == <span id="anchor-79"></span><span id="anchor-80"></span><span id="anchor-81"></span>Signer Framework to Signer Program Interface ==
 
-
-
 === <span id="anchor-82"></span>Incoming ===
-
-
 
 The JSON request fields are documented in section [[#anchor-14|3.5]] [[#anchor-14|JSON Format]]. The params field can contain the following :
 
 * -v Enable verbose tracing
 ** Because debugging must be performed remotely, each program should support the –v option. These traces can include program progress, parameter values (but never secrets), and detailed error messages. Append tracing to the output body file.
 
-
-
 * -h Print usage help. It should do no other processing and exit with a success return code.
 
-
-
 This option has several uses:
-
-
 
 * ** It should print (to the output body) the program usage. This allows the end user to see the available command line arguments in the email response.
 ** The framework uses –h for configuration validation, to probe that the program exists and is executable.
 
 
-
-
-
 In addition to all parameters from the incoming JSON request, the framework adds these parameters to the signer program invocation :
-
-
 
 * -obody The output body file name (for error messages),
 ** The signer program should immediately process the parameter and open the file, so that all errors, including those detected while processing other command line parameters, can be appended to this file.
@@ -1706,64 +1343,40 @@ In addition to all parameters from the incoming JSON request, the framework adds
 * -do The output payload file name, if needed, from the framework configuration file
 * -pwd The CCA profile cleartext password, if needed, decrypted by the framework
 
-
-
 A project configuration file can also reference project auxiliary configuration file. 
 
 The project program should test that incoming command line parameters do not match parameters supplied in an auxiliary configuration file. There are several reasons.
-
-
 
 * It most likely indicates a misguided attempt by the end user to specify a parameter that is fixed for the project through the auxiliary configuration file.
 * It might indicate an attack, where the end user is trying to override a parameter. The attack will fail because the project program will ignore the unexpected parameter, but it should be rejected anyway.
 * It might indicate that a parameter in the auxiliary file conflicts with a parameter added by the signer framework. This is a design error, and the project program must pick a different parameter name.
 
-
-
 Signer program recommendations:
-
-
 
 * Ignore parameters that the program does not understand. In the future, the framework may add new parameters as new signer program features are implemented. This should not break existing signer programs.
 * Do not require parameters to arrive in a particular order. This would put unnecessary constraints on the framework and users. It may also permit attacks.
 * Do not override or provide alternates to the standard parameters, as this permits attacks.
 * Open files using only names specified using the above standard parameters. Using user provided names permits attacks.
 
-
-
 === <span id="anchor-83"></span>Outgoing ===
 
-
-
 The signer program must return 0 for success and non-zero for failure. 
-
-
 
 * Append messages to the output body file. 
 * Write (e.g., signed data) to the output attachment file.
 * Append audit log entries to the audit log.
 
-
-
 == <span id="anchor-84"></span>Signer Program Development ==
-
-
 
 Design programs using the interface of Section [[#anchor-79|6.3]] [[#anchor-81|Signer Framework to Signer Program Interface]]. Use the program framework_test and the associated makefile as samples.
 
-
-
 The signer framework supplies parameters that are standard for all projects. Use the auxiliary project configuration file to add project specific parameters to a common signing program. Examples of the additional flexibility are:
-
-
 
 * A block of data that should be hashed in with or appended to the data to be signed.
 * A list of key token file names, if multiple signings are required.
 * A hash or signature algorithm
 * A public key used to verify an incoming signature
 * A list of email addresses for forwarding a signature or other information
-
-
 
 Signing programs should validate the signature after signing for several reasons:
 
@@ -1772,40 +1385,22 @@ Signing programs should validate the signature after signing for several reasons
 
 === <span id="anchor-85"></span>Signer Program Architecture ===
 
-
-
 Any digital signature operation always has three steps:
-
-
 
 # Digest the data to be signed.
 # Apply the private signing key to the digest to produce the signature.
 # Attach the signature to the data.
 
-
-
 There are two signer program architectures:
-
-
 
 # Do all three steps on the signing server.
 # Do #1 locally, do #2 on the signing server, then do #3 locally.
 
-
-
 The advantage of #1 is:
-
-
 
 * One program does all steps. There is no local processing, manual or automated.
 
-
-
 The advantages of #2 are:
-
-
 
 * Only the digest is including in the request.
 * The program on the signing server is simpler. Potentially, a common, generic signing program can be used on the server, with the project specific steps performed locally where development is easier.
-
-
