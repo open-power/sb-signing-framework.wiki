@@ -968,10 +968,20 @@ The following steps are run under the userid running the framework
 
  # cd $HOME/sb-signing-framework/src/signframework
 
-* If developer requested to store in a subdir
+* To Generate ECC p521 keys
 
- # cd <subdir>
+ # cd <signtool subdir>
  # ../keygeneccp521 -k <tokfile> -p <binfile>
+
+* To Generate RSA keys
+
+ # cd <signtool subdir>
+ # ../keygen [-sz bitsize] -k <tokfile> -p <binfile>
+
+* To Generate RSA keys to be used with RSAPSS signature scheme
+** Note this is only supported with the sign_sha512 sign tool and the '-rsassa-pss' option must be provided to the sign tool in the project configuration
+ # cd <signtool subdir>
+ # ../keygen [-sz bitsize] -k <tokfile> -p <binfile> -aesc
 
 * Send the public and encrypted private keys to the project admin
 * Run once per admin email address
